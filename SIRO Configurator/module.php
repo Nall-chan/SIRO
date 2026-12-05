@@ -7,198 +7,180 @@ declare(strict_types=1);
  *
  * @package       SIRO Configurator
  * @file          module.php
- * @author        Michael Tröger <micha@nall-chan.net>
- * @copyright     2020 Michael Tröger
- * @license       https://creativecommons.org/licenses/by-nc-sa/4.0/ CC BY-NC-SA 4.0
- * @version       1.11
+ * @author        Michael Tröger <nall4chan@gmail.com>
+ * @copyright     2020-2026 Michael Tröger
+ * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
+ * @version       1.50
  */
 require_once __DIR__ . '/../libs/SIROClass.php';  // diverse Klassen
-eval('declare(strict_types=1);namespace SIROConfigurator {?>' . file_get_contents(__DIR__ . '/../libs/helper/BufferHelper.php') . '}');
+
 /**
- * SIROConfigurator ist die Klasse für das SIRO RS485 Interface
- * Erweitert ipsmodule.
- *
- * @property array $Devices
- * @property bool $SearchFinished
+ * SIROConfigurator liest die an der Bridge angelernten Geräte und legt die Geräte-Instanzen an.
  */
 class SIROConfigurator extends IPSModuleStrict
 {
     use \SIRO\DebugHelper;
-    use \SIROConfigurator\BufferHelper;
 
-    public function Create(): void
-    {
-        parent::Create();
-        $this->Devices = [];
-        $this->SearchFinished = true;
-        $this->ConnectParent('{BC63861A-BEA5-9F77-FC6D-977665E8D839}');
-    }
+    /** Empfangsfilter, der auf kein Paket passt: Der Konfigurator fragt nur an und empfängt keine Meldungen. */
+    private const FilterNothing = '.*NOTHING.*';
 
-    public function Destroy(): void
-    {
-        parent::Destroy();
-    }
-
+    /**
+     * Interne Funktion des SDK.
+     */
     public function ApplyChanges(): void
     {
         parent::ApplyChanges();
-        $this->SetReceiveDataFilter('.*"DeviceCommand":"' . \SIRO\DeviceCommand::VERSION . '".*');
-    }
-
-    public function GetConfigurationForm(): string
-    {
-        $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
-        if ($this->GetStatus() == IS_CREATING) {
-            return json_encode($Form);
-        }
-        if (!$this->HasActiveParent()) {
-            $Form['actions'][1]['visible'] = true;
-            $Form['actions'][1]['popup']['items'][0]['caption'] = 'Instance has no active parent.';
-            $Form['actions'][0]['items'][0]['visible'] = false;
-        }
-        $Values = $this->GetDevicesConfigValues();
-        $Form['actions'][0]['values'] = $Values;
-        $this->SendDebug('FORM', json_encode($Form), 0);
-        $this->SendDebug('FORM', json_last_error_msg(), 0);
-        return json_encode($Form);
-    }
-
-    public function ReceiveData(string $JSONString): string
-    {
-        $Data = json_decode($JSONString);
-        $DeviceFrame = new \SIRO\DeviceFrame(
-            $Data->DeviceCommand,
-            $Data->DeviceAddress,
-            $Data->Data
-        );
-        if ($this->SearchFinished) {
-            $this->SendDebug('Ignore', $DeviceFrame, 0);
-            return '';
-        }
-        $this->SendDebug('Event', $DeviceFrame, 0);
-        if ($DeviceFrame->Address == 'FFF') {
-            $this->SearchFinished = true;
-            return '';
-        }
-        $Devices = $this->Devices;
-        $Devices[] = [
-            'Address'=> $DeviceFrame->Address
-        ];
-        $this->Devices = $Devices;
-        return '';
-    }
-
-    private function GetDevicesConfigValues(): array
-    {
-        $FoundDevices = $this->GetDevicesFromBridge();
-        $this->GetNamesFromBridge($FoundDevices);
-        $this->SendDebug('Found Devices', $FoundDevices, 0);
-
-        $InstanceIDList = [];
-        $Splitter = IPS_GetInstance($this->InstanceID)['ConnectionID'];
-        foreach (IPS_GetInstanceListByModuleID('{742F943E-F3E2-0E3E-8F3D-9ACDDC379D26}') as $InstanceID) {
-            // Fremde Geräte überspringen
-            if (IPS_GetInstance($InstanceID)['ConnectionID'] == $Splitter) {
-                $InstanceIDList[$InstanceID] = IPS_GetProperty($InstanceID, 'Address');
-            }
-        }
-        $this->SendDebug('Known Instances', $InstanceIDList, 0);
-        foreach ($FoundDevices as &$Device) {
-            $InstanceIDDevice = array_search($Device['Address'], $InstanceIDList);
-            if ($InstanceIDDevice !== false) {
-                $Device['instanceID'] = $InstanceIDDevice;
-                $Device['Name'] = IPS_GetName($InstanceIDDevice);
-                $Device['Location'] = stristr(IPS_GetLocation($InstanceIDDevice), IPS_GetName($InstanceIDDevice), true);
-                unset($InstanceIDList[$InstanceIDDevice]);
-            } else {
-                $Device['instanceID'] = 0;
-                $Device['Name'] = $Device['Name'];
-                $Device['Location'] = '';
-            }
-            $Device['create'] = [
-                'moduleID'      => '{742F943E-F3E2-0E3E-8F3D-9ACDDC379D26}',
-                'configuration' => ['Address' => $Device['Address']]
-            ];
-        }
-
-        foreach ($InstanceIDList as $InstanceID => $DeviceAddress) {
-            $FoundDevices[] = [
-                'instanceID'  => $InstanceID,
-                'Address'     => $DeviceAddress,
-                'Name'        => IPS_GetName($InstanceID),
-                'Location'    => stristr(IPS_GetLocation($InstanceID), IPS_GetName($InstanceID), true)
-            ];
-        }
-        return $FoundDevices;
-    }
-    private function GetInstanceList(string $GUID, int $Parent, string $ConfigParam): array
-    {
-        $InstanceIDList = [];
-        foreach (IPS_GetInstanceListByModuleID($GUID) as $InstanceID) {
-            // Fremde Geräte überspringen
-            if (IPS_GetInstance($InstanceID)['ConnectionID'] == $Parent) {
-                $InstanceIDList[] = $InstanceID;
-            }
-        }
-        if ($ConfigParam != '') {
-            $InstanceIDList = array_flip(array_values($InstanceIDList));
-            array_walk($InstanceIDList, [$this, 'GetConfigParam'], $ConfigParam);
-        }
-        return $InstanceIDList;
-    }
-    private function GetDevicesFromBridge(): array
-    {
-        $this->SearchFinished = false;
-        $DeviceFrame = new \SIRO\DeviceFrame(\SIRO\DeviceCommand::VERSION, '000', \SIRO\DeviceCommand::QUERY, false);
-        $this->SendDebug('Send', $DeviceFrame, 0);
-        $this->Devices = [];
-        $Devices = [];
-        $Result = @$this->SendDataToParent($DeviceFrame->ToJSONStringForSplitter());
-        if ($Result === false) {
-            $this->SendDebug('Timeout', '', 0);
-            $this->SearchFinished = true;
-            return $Devices;
-        }
-        /**  @var \SIRO\DeviceFrame $ResultFrame	*/
-        if (!$this->WaitForFinish()) {
-            $this->SearchFinished = true;
-            return $Devices;
-        }
-        $Devices = $this->Devices;
-        return $Devices;
-    }
-
-    private function GetNamesFromBridge(array &$Devices): void
-    {
-        foreach ($Devices as &$Device) {
-            $DeviceFrame = new \SIRO\DeviceFrame(\SIRO\DeviceCommand::ALIAS_NAME, $Device['Address'], \SIRO\DeviceCommand::QUERY);
-
-            $this->SendDebug('Send', $DeviceFrame, 0);
-            $Result = @$this->SendDataToParent($DeviceFrame->ToJSONStringForSplitter());
-            if ($Result === false) {
-                $this->SendDebug('Timeout', '', 0);
-                $Device['Name'] = '';
-                continue;
-            }
-            /**  @var \SIRO\DeviceFrame $ResultFrame	*/
-            $ResultFrame = unserialize($Result);
-            $this->SendDebug('Response', $ResultFrame, 0);
-            $Device['Name'] = $ResultFrame->Data;
-        }
+        $this->SetReceiveDataFilter(self::FilterNothing);
     }
 
     /**
-     * Wartet auf den Abschluss der Suche.
-     *
+     * Interne Funktion des SDK.
+     * Der Konfigurator wird mit einem vorhandenen oder neuen Splitter verbunden.
      */
-    private function WaitForFinish(): bool
+    public function GetCompatibleParents(): string
     {
-        for ($i = 0; $i < 5000; $i++) {
-            if ($this->SearchFinished) {
-                return true;
-            }
-            usleep(1000);
+        return json_encode([
+            'type'      => 'connect',
+            'moduleIDs' => [\SIRO\GUID::Splitter]
+        ]);
+    }
+
+    /**
+     * Interne Funktion des SDK.
+     * Sucht die Geräte der Bridge und gleicht sie mit den vorhandenen Instanzen ab.
+     */
+    public function GetConfigurationForm(): string
+    {
+        $Form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
+        // Fremde Instanzen dürfen erst gelesen werden, wenn der Kernel bereit ist.
+        if (($this->GetStatus() == IS_CREATING) || (IPS_GetKernelRunlevel() != KR_READY)) {
+            return json_encode($Form);
         }
-        return false;
+        $FoundDevices = [];
+        if ($this->HasActiveParent()) {
+            $FoundDevices = $this->GetDevicesFromBridge();
+            $this->GetNamesFromBridge($FoundDevices);
+        } else {
+            $Form['actions'][1]['visible'] = true;
+            $Form['actions'][1]['popup']['items'][0]['caption'] = 'Instance has no active parent.';
+        }
+        $this->SendDebug('Found Devices', $FoundDevices, 0);
+        $Form['actions'][0]['values'] = $this->GetConfigValues($FoundDevices);
+        return json_encode($Form);
+    }
+
+    /**
+     * Interne Funktion des SDK.
+     * Der Konfigurator verarbeitet keine Meldungen der Geräte.
+     */
+    public function ReceiveData(string $JSONString): string
+    {
+        return '';
+    }
+
+    /**
+     * Erzeugt die Zeilen des Konfigurators aus den gefundenen Geräten und den vorhandenen Instanzen.
+     *
+     * @param array $FoundDevices Geräte der Bridge, je Eintrag ['Address' => string, 'Type' => string, 'Name' => string].
+     */
+    private function GetConfigValues(array $FoundDevices): array
+    {
+        // Instanzen des eigenen Splitters, Schlüssel ist die InstanzID, Wert die Geräteadresse.
+        $InstanceIDList = [];
+        $Splitter = IPS_GetInstance($this->InstanceID)['ConnectionID'];
+        foreach (IPS_GetInstanceListByModuleID(\SIRO\GUID::RollerBlind) as $InstanceID) {
+            // Geräte fremder Splitter überspringen
+            if (IPS_GetInstance($InstanceID)['ConnectionID'] == $Splitter) {
+                $InstanceIDList[$InstanceID] = IPS_GetProperty($InstanceID, \SIRO\Property::Address);
+            }
+        }
+        $this->SendDebug('Known Instances', $InstanceIDList, 0);
+        $Values = [];
+        foreach ($FoundDevices as $Device) {
+            $Value = [
+                'instanceID' => 0,
+                'Address'    => $Device['Address'],
+                'Type'       => $Device['Type'],
+                'name'       => $Device['Name'],
+                'Location'   => '',
+                'create'     => [
+                    'moduleID'      => \SIRO\GUID::RollerBlind,
+                    'configuration' => [\SIRO\Property::Address => $Device['Address']]
+                ]
+            ];
+            $InstanceID = array_search($Device['Address'], $InstanceIDList, true);
+            if ($InstanceID !== false) {
+                $Value['instanceID'] = $InstanceID;
+                $Value['name'] = IPS_GetName($InstanceID);
+                $Value['Location'] = $this->GetLocation($InstanceID);
+                unset($InstanceIDList[$InstanceID]);
+            }
+            $Values[] = $Value;
+        }
+        // Instanzen, deren Gerät die Bridge nicht (mehr) kennt, bleiben ohne create.
+        foreach ($InstanceIDList as $InstanceID => $Address) {
+            $Values[] = [
+                'instanceID' => $InstanceID,
+                'Address'    => $Address,
+                'Type'       => '',
+                'name'       => IPS_GetName($InstanceID),
+                'Location'   => $this->GetLocation($InstanceID)
+            ];
+        }
+        return $Values;
+    }
+
+    /**
+     * Liefert den Pfad einer Instanz im Objektbaum ohne ihren eigenen Namen.
+     */
+    private function GetLocation(int $InstanceID): string
+    {
+        $Location = IPS_GetLocation($InstanceID);
+        $Name = IPS_GetName($InstanceID);
+        if (($Name != '') && str_ends_with($Location, $Name)) {
+            $Location = substr($Location, 0, -strlen($Name));
+        }
+        return rtrim($Location, '\\');
+    }
+
+    /**
+     * Fragt die Geräteliste der Bridge ab. Der Splitter führt die Suche aus und hält dabei den Bus belegt.
+     *
+     * @return array Gefundene Geräte, je Eintrag ['Address' => string, 'Type' => string].
+     */
+    private function GetDevicesFromBridge(): array
+    {
+        $Request = new \SIRO\DeviceFrame(\SIRO\DeviceCommand::Version, \SIRO\Protocol::BroadcastAddress, \SIRO\Protocol::Query, false);
+        $this->SendDebug('Send', $Request, 0);
+        [$Error, $Devices, $Bridge] = \SIRO\SendResult::DecodeSearch($this->SendDataToParent($Request->ToJSONStringForSplitter()));
+        if ($Error != '') {
+            $this->SendDebug('Search failed', $Error, 0);
+            return [];
+        }
+        // Die Zusammenfassung zeigt die Adresse der Bridge des Splitters.
+        $this->SetSummary($Bridge);
+        return $Devices;
+    }
+
+    /**
+     * Ergänzt die Geräte um den in der Bridge hinterlegten Namen.
+     *
+     * @param array $Devices Gefundene Geräte, wird um 'Name' erweitert.
+     */
+    private function GetNamesFromBridge(array &$Devices): void
+    {
+        foreach ($Devices as &$Device) {
+            $Device['Name'] = '';
+            $Request = new \SIRO\DeviceFrame(\SIRO\DeviceCommand::AliasName, $Device['Address'], \SIRO\Protocol::Query);
+            $this->SendDebug('Send', $Request, 0);
+            [$Error, $Response] = \SIRO\SendResult::Decode($this->SendDataToParent($Request->ToJSONStringForSplitter()));
+            // Nur eine echte Antwort ist ein Name, Fehlermeldungen des Gerätes (z.B. offline) nicht.
+            if (($Error != '') || ($Response === null) || ($Response->Command != \SIRO\DeviceCommand::AliasName)) {
+                $this->SendDebug('No name', ($Error != '') ? $Error : $Response, 0);
+                continue;
+            }
+            $this->SendDebug('Response', $Response, 0);
+            $Device['Name'] = $Response->Data;
+        }
     }
 }

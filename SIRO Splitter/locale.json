@@ -1,14 +1,26 @@
 {
     "translations": {
         "de": {
+            "SIRO Splitter": "SIRO Splitter",
             "Connected": "Verbunden",
             "Interface closed": "Schnittstelle geschlossen",
             "Bridge not found": "Bridge nicht gefunden",
             "Connection lost": "Verbindung verloren",
             "Firmware": "Firmware",
-            "Send is blocked for: ": "Senden ist blockiert für: ",
-            "IO not connected": "IO nicht verbunden",
-            "Timeout": "Zeitüberschreitung"
+            "Expert settings": "Experteneinstellungen",
+            "Bridge address (000 = search)": "Adresse der Bridge (000 = suchen)",
+            "With several bridges on one bus, each splitter needs the address of its bridge.": "Bei mehreren Bridges an einem Bus benötigt jeder Splitter die Adresse seiner Bridge.",
+            "Reboot bridge": "Bridge neu starten",
+            "Reboot the bridge now?": "Die Bridge jetzt neu starten?",
+            "Bridge is not connected.": "Die Bridge ist nicht verbunden.",
+            "Pause between two commands": "Pause zwischen zwei Befehlen",
+            "Check connection every (0 = never)": "Verbindung prüfen alle (0 = nie)",
+            "ms": "ms",
+            "seconds": "Sekunden",
+            "Send is blocked.": "Senden ist blockiert.",
+            "IO not connected.": "IO nicht verbunden.",
+            "Bridge does not answer.": "Die Bridge antwortet nicht.",
+            "Bridge refused the status update mode.": "Die Bridge hat die automatischen Statusmeldungen abgelehnt."
         }
     }
 }

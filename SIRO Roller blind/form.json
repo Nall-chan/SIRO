@@ -5,15 +5,29 @@
             "items": [
                 {
                     "type": "Label",
-                    "caption": "Roller blind address (3 digits):"
+                    "caption": "Roller blind address (3 characters):"
                 },
                 {
                     "type": "ValidationTextBox",
                     "name": "Address",
                     "caption": "Address",
-                    "validate": "^\\d{3}$"
+                    "validate": "^[0-9A-Za-z]{3}$"
                 }
             ]
+        },
+        {
+            "type": "CheckBox",
+            "name": "PositionFeedback",
+            "caption": "Motor with position feedback (bidirectional)"
+        },
+        {
+            "type": "CheckBox",
+            "name": "Tilt",
+            "caption": "Slats (tilt)"
+        },
+        {
+            "type": "Label",
+            "caption": "Disabling an option removes the corresponding status variables (level, tilt, voltage, reachable)."
         }
     ],
     "actions": [

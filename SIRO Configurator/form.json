@@ -16,8 +16,13 @@
                     "width": "120px"
                 },
                 {
+                    "caption": "Firmware",
+                    "name": "Type",
+                    "width": "120px"
+                },
+                {
                     "caption": "Name",
-                    "name": "Name",
+                    "name": "name",
                     "width": "300px"
                 },
                 {

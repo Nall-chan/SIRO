@@ -4,36 +4,161 @@ declare(strict_types=1);
 
 namespace SIRO;
 
-/* * @addtogroup siro
+/**
+ * @addtogroup siro
  * @{
  *
  * @package       SIRO
- * @author        Michael Tröger <micha@nall-chan.net>
- * @copyright     2020 Michael Tröger
- * @license       https://creativecommons.org/licenses/by-nc-sa/4.0/ CC BY-NC-SA 4.0
- * @version       0.1
- * @example <b>Ohne</b>
+ * @file          SIROClass.php
+ * @author        Michael Tröger <nall4chan@gmail.com>
+ * @copyright     2020-2026 Michael Tröger
+ * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
+ * @version       1.50
  */
 
+/**
+ * GUIDs der Module und des Datenaustausch.
+ */
+class GUID
+{
+    public const Splitter = '{BC63861A-BEA5-9F77-FC6D-977665E8D839}';
+    public const RollerBlind = '{742F943E-F3E2-0E3E-8F3D-9ACDDC379D26}';
+    public const Configurator = '{6C11D868-D4A8-501D-ED21-676F59B4A740}';
+    public const SerialPort = '{6DC3D946-0D31-450F-A8C6-C42DB8D7D4F1}';
+    public const ClientSocket = '{3CFF0FD9-E306-41DB-9B5A-9D06D38576C3}';
+    public const SendToIO = '{79827379-F36E-4ADA-8A95-5F8D1DC92FA9}';
+    public const SendToSplitter = '{5138E7A2-ECEE-ED0E-2DFF-759D556AD9CB}';
+    public const SendToDevice = '{656600E1-FC88-50CD-EBEC-6B8A9BA157FA}';
+}
+
+/**
+ * Namen der Eigenschaften der Instanzen.
+ */
+class Property
+{
+    public const Address = 'Address';
+    public const PositionFeedback = 'PositionFeedback';
+    public const Tilt = 'Tilt';
+    public const BridgeAddress = 'BridgeAddress';
+    public const SendInterval = 'SendInterval';
+    public const KeepAliveInterval = 'KeepAliveInterval';
+}
+
+/**
+ * Namen der Timer.
+ */
+class Timer
+{
+    public const KeepAlive = 'KeepAlive';
+    public const RefreshDevices = 'RefreshDevices';
+}
+
+/**
+ * Idents der Statusvariablen.
+ */
+class Variables
+{
+    public const Firmware = 'FIRMWARE';
+    public const Control = 'CONTROL';
+    public const Level = 'LEVEL';
+    public const Tilt = 'TILT';
+    public const Power = 'POWER';
+    public const Reachable = 'REACHABLE';
+}
+
+/**
+ * Idents für interne Aufrufe über RequestAction.
+ */
+class Action
+{
+    public const RequestPower = 'RequestPower';
+    public const KeepAlive = 'KeepAlive';
+    public const RefreshDevices = 'RefreshDevices';
+}
+
+/**
+ * Namen der Semaphoren.
+ */
+class Locks
+{
+    public const Bus = 'Bus';
+    public const DeviceRequests = 'DeviceRequests';
+}
+
+/**
+ * Feste Werte des Protokolls.
+ */
+class Protocol
+{
+    public const Start = '!';
+    public const End = ';';
+    public const Query = '?';
+    /** Adresse für Suchanfragen (Bridge und Geräte). */
+    public const BroadcastAddress = '000';
+    /** Geräteadresse, welche das Ende der Geräteliste markiert. */
+    public const EndOfListAddress = 'FFF';
+    public const MinLevel = 0;
+    public const MaxLevel = 100;
+    public const MinTilt = 0;
+    public const MaxTilt = 180;
+    /** Wartezeit auf die Antwort der Bridge in Millisekunden. */
+    public const BridgeTimeout = 2000;
+    /** Wartezeit auf die Antwort eines Gerätes in Millisekunden. */
+    public const DeviceTimeout = 5000;
+    /** Wartezeit auf das Ende der Geräteliste in Millisekunden. */
+    public const SearchTimeout = 5000;
+    /** Maximale Wartezeit auf den freien Bus in Millisekunden. */
+    public const BusTimeout = 20000;
+    /** Wiederholungen, wenn ein Gerät beschäftigt meldet (bz). */
+    public const BusyRetries = 2;
+    /** Pause vor einer Wiederholung als Vielfaches der Sendepause. */
+    public const BusyRetryFactor = 5;
+
+    /** Nummer der dritten Position (Favorit), die Herstellerdoku kennt nur f1. */
+    public const ThirdPosition = '1';
+
+    /** Wartezeit in Sekunden nach einem Neustart der Bridge, bis die Verbindung geprüft wird (Annahme). */
+    public const RebootCheckDelay = 15;
+}
+
+/**
+ * Fehlertexte, welche der Splitter an die Geräte-Instanzen meldet.
+ * Die Texte werden von der Geräte-Instanz übersetzt und ausgegeben.
+ */
+class SendError
+{
+    public const NotConnected = 'Bridge is not connected.';
+    public const Blocked = 'Device is busy with another request.';
+    public const Timeout = 'No answer from device.';
+    public const Invalid = 'Invalid request.';
+}
+
+/**
+ * Kommandos der Bridge.
+ */
 class BridgeCommand
 {
-    public const VERSION = 'V';
-    public const ADDRESS = 'G';
-    public const UPDATE_MODE = 'C';
-    public const REBOOT = 'R';
-    public const DEVICE = 'D';
+    public const Version = 'V';
+    public const Address = 'G';
+    public const UpdateMode = 'C';
+    public const Reboot = 'R';
+    public const Device = 'D';
+
+    /**
+     * Liefert den Klartext eines Kommandos für die Debug-Ausgabe.
+     */
     public static function ToString(string $Command): string
     {
         switch ($Command) {
-            case self::ADDRESS:
+            case self::Address:
                 return 'Address';
-            case self::DEVICE:
+            case self::Device:
                 return 'Device';
-            case self::REBOOT:
-                return 'reboot';
-            case self::UPDATE_MODE:
+            case self::Reboot:
+                return 'Reboot';
+            case self::UpdateMode:
                 return 'Status update mode';
-            case self::VERSION:
+            case self::Version:
                 return 'Version';
             default:
                 return 'unknown command';
@@ -41,102 +166,127 @@ class BridgeCommand
     }
 }
 
+/**
+ * Ein Datenpaket von oder zur Bridge: !<Adresse><Kommando><Daten>;
+ */
 class BridgeFrame
 {
     /**
-     * Alle Kommandos als 1byte Char.
-     *
-     * @var string
+     * @param string $Command Kommando als ein Zeichen.
+     * @param string $Address Adresse der Bridge, drei Zeichen.
+     * @param string $Data    Nutzdaten.
      */
-    public string $Command;
-
-    /**
-     * BridgeAddress als String
-     * @var string
-     */
-    public string $Address;
-
-    /**
-     * Payload als string.
-     *
-     * @var string
-     */
-    public string $Data;
-
-    public function __construct(string $Command, string $Address = '', string $Data = '')
+    public function __construct(public string $Command, public string $Address = Protocol::BroadcastAddress, public string $Data = '')
     {
-        if ($Command[0] == '!') {
-            $this->Address = substr($Command, 1, 3);
-            $this->Command = $Command[4];
-            $this->Data = substr($Command, 5);
-        } else {
-            $this->Command = $Command;
-            $this->Address = $Address;
-            $this->Data = $Data;
+    }
+
+    /**
+     * Zerlegt ein empfangenes Paket (mit Startzeichen, ohne Endzeichen).
+     *
+     * @return self|null null wenn das Paket ungültig ist.
+     */
+    public static function Parse(string $Packet): ?self
+    {
+        if ((strlen($Packet) < 5) || ($Packet[0] != Protocol::Start)) {
+            return null;
         }
+        return new self($Packet[4], substr($Packet, 1, 3), substr($Packet, 5));
     }
 
-    public function ToJSONStringForIO(): string
-    {
-        $SendData = new \stdClass();
-        $SendData->DataID = '{79827379-F36E-4ADA-8A95-5F8D1DC92FA9}';
-        $SendData->Buffer = bin2hex($this->EncodeFrame());
-        return json_encode($SendData);
-    }
-
+    /**
+     * Liefert das Paket für den Versand an die Bridge.
+     */
     public function EncodeFrame(): string
     {
-        //Frame  bauen.
-        $Frame = '!';
-        $Frame .= $this->Address;
-        $Frame .= $this->Command;
-        $Frame .= $this->Data;
-        $Frame .= ';';
-        return $Frame;
+        return Protocol::Start . $this->Address . $this->Command . $this->Data . Protocol::End;
+    }
+
+    /**
+     * Liefert das Paket für den Datenaustausch mit der IO-Instanz.
+     */
+    public function ToJSONStringForIO(): string
+    {
+        return json_encode([
+            'DataID' => GUID::SendToIO,
+            'Buffer' => bin2hex($this->EncodeFrame())
+        ]);
     }
 }
 
+/**
+ * Zerlegt den Datenstrom der Bridge in einzelne Pakete.
+ */
+class StreamParser
+{
+    /**
+     * @param string $Stream Bisher nicht verarbeitete Daten inklusive der neu empfangenen.
+     *
+     * @return array{0: string[], 1: string} Vollständige Pakete (ohne Endzeichen) und der unvollständige Rest.
+     */
+    public static function Split(string $Stream): array
+    {
+        $Parts = explode(Protocol::End, $Stream);
+        $Tail = (string) array_pop($Parts);
+        // Ein Rest ohne Startzeichen kann nie ein gültiges Paket werden.
+        $Start = strpos($Tail, Protocol::Start);
+        $Tail = ($Start === false) ? '' : substr($Tail, $Start);
+        $Packets = [];
+        foreach ($Parts as $Part) {
+            // Störungen vor dem letzten Startzeichen verwerfen.
+            $Start = strrpos($Part, Protocol::Start);
+            if ($Start === false) {
+                continue;
+            }
+            $Packets[] = substr($Part, $Start);
+        }
+        return [$Packets, $Tail];
+    }
+}
+
+/**
+ * Kommandos der Geräte (Motoren).
+ */
 class DeviceCommand
 {
-    public const VERSION = 'v';
-    public const OPEN = 'o';
-    public const STOP = 's';
-    public const CLOSE = 'c';
-    public const LIFT = 'm';
-    public const TILT = 'b';
-    public const THIRD_POSITION = 'f';
-    public const QUERY = '?';
-    public const REPORT_STATE = 'r';
-    public const POWER = 'p';
-    public const ALIAS_NAME = 'N';
-    public const ERROR = 'E';
+    public const Version = 'v';
+    public const Open = 'o';
+    public const Stop = 's';
+    public const Close = 'c';
+    public const Lift = 'm';
+    public const Tilt = 'b';
+    public const ThirdPosition = 'f';
+    public const ReportState = 'r';
+    public const Power = 'p';
+    public const AliasName = 'N';
+    public const Error = 'E';
 
+    /**
+     * Liefert den Klartext eines Kommandos für die Debug-Ausgabe.
+     */
     public static function ToString(string $Command): string
     {
         switch ($Command) {
-            case self::VERSION:
+            case self::Version:
                 return 'VERSION';
-            case self::OPEN:
+            case self::Open:
                 return 'OPEN';
-            case self::STOP:
+            case self::Stop:
                 return 'STOP';
-            case self::CLOSE:
+            case self::Close:
                 return 'CLOSE';
-            case self::LIFT:
+            case self::Lift:
                 return 'LIFT';
-            case self::TILT:
+            case self::Tilt:
                 return 'TILT';
-            case self::THIRD_POSITION:
+            case self::ThirdPosition:
                 return 'THIRD_POSITION';
-            case self::QUERY:
-                return 'QUERY';
-            case self::REPORT_STATE:
+            case self::ReportState:
                 return 'REPORT_STATE';
-            case self::POWER:
+            case self::Power:
                 return 'POWER';
-            case self::ALIAS_NAME:
+            case self::AliasName:
                 return 'ALIAS_NAME';
-            case self::ERROR:
+            case self::Error:
                 return 'ERROR';
             default:
                 return 'unknown command';
@@ -144,141 +294,262 @@ class DeviceCommand
     }
 }
 
+/**
+ * Fehlercodes der Geräte (Daten eines Paketes mit dem Kommando E).
+ */
 class DeviceError
 {
-    public const DEVICE_BUSY = 'bz';
-    public const DEVICE_NOT_EXISTS = 'np';
-    public const POSITION_LIMIT_OCCURRED = 'nc';
-    public const HALL_SENSOR_ERROR_M = 'mh';
-    public const HALL_SENSOR_ERROR_S = 'sh';
-    public const OPEN_OBSTACLE_RECOGNIZED = 'or';
-    public const CLOSE_OBSTACLE_RECOGNIZED = 'cr';
-    public const POWER_TO_LOW = 'pl';
-    public const POWER_TO_HIGH = 'ph';
-    public const DEVICE_OFFLINE = 'nl';
-    public const UNDEFINED_ERROR = 'ec';
+    public const Busy = 'bz';
+    public const DeviceLimit = 'df';
+    public const NotExists = 'np';
+    public const NoLimits = 'nc';
+    public const MasterHallSensor = 'mh';
+    public const SlaveHallSensor = 'sh';
+    public const UpperObstacle = 'or';
+    public const LowerObstacle = 'cr';
+    public const PowerLow = 'pl';
+    public const PowerHigh = 'ph';
+    public const Offline = 'nl';
+    public const Undefined = 'ec';
 
+    /**
+     * Englische Texte der Fehlercodes, sie werden über die locale.json der Geräte-Instanz übersetzt.
+     */
+    public const Messages = [
+        self::Busy             => 'Device is busy.',
+        self::DeviceLimit      => 'Maximum number of devices reached.',
+        self::NotExists        => 'Device does not exist.',
+        self::NoLimits         => 'Device has no position limits set.',
+        self::MasterHallSensor => 'Master hall sensor error.',
+        self::SlaveHallSensor  => 'Slave hall sensor error.',
+        self::UpperObstacle    => 'Obstacle detected while opening.',
+        self::LowerObstacle    => 'Obstacle detected while closing.',
+        self::PowerLow         => 'Supply voltage too low.',
+        self::PowerHigh        => 'Supply voltage too high.',
+        self::Offline          => 'Device is offline.',
+        self::Undefined        => 'Undefined device error.'
+    ];
+
+    public const Unknown = 'Unknown device error.';
+
+    /**
+     * Liefert den englischen Text zu einem Fehlercode.
+     */
     public static function ToString(string $Error): string
     {
-        switch ($Error) {
-            case self::DEVICE_BUSY:
-                return 'DEVICE_BUSY.';
-            case self::DEVICE_NOT_EXISTS:
-                return 'DEVICE_NOT_EXISTS.';
-            case self::POSITION_LIMIT_OCCURRED:
-                return 'POSITION_LIMIT_OCCURRED';
-            case self::HALL_SENSOR_ERROR_M:
-                return 'HALL_SENSOR_ERROR_M';
-            case self::HALL_SENSOR_ERROR_S:
-                return 'HALL_SENSOR_ERROR_S';
-            case self::OPEN_OBSTACLE_RECOGNIZED:
-                return 'OPEN_OBSTACLE_RECOGNIZED';
-            case self::CLOSE_OBSTACLE_RECOGNIZED:
-                return 'CLOSE_OBSTACLE_RECOGNIZED';
-            case self::POWER_TO_LOW:
-                return 'POWER_TO_LOW.';
-            case self::POWER_TO_HIGH:
-                return 'POWER_TO_HIGH.';
-            case self::UNDEFINED_ERROR:
-                return 'UNDEFINED_ERROR.';
-            case self::DEVICE_OFFLINE:
-                return 'DEVICE_OFFLINE.';
-        }
+        return self::Messages[$Error] ?? self::Unknown;
     }
 }
+
+/**
+ * Ein Datenpaket von oder zu einem Gerät: <Adresse><Kommando><Daten>
+ * Es wird als Daten eines BridgeFrame mit dem Kommando D übertragen.
+ */
 class DeviceFrame
 {
     /**
-     * Alle Kommandos als 1byte Char.
-     *
-     * @var string
+     * @param string $Command      Kommando als ein Zeichen.
+     * @param string $Address      Adresse des Gerätes, drei Zeichen.
+     * @param string $Data         Nutzdaten.
+     * @param bool   $needResponse true wenn auf eine Antwort gewartet werden muss.
      */
-    public string $Command;
-
-    /**
-     * DeviceAddress als String
-     * @var string
-     */
-    public string $Address;
-
-    /**
-     * Payload als string.
-     *
-     * @var string
-     */
-    public string $Data;
-
-    /**
-     * Flag ob auf Antwort gewartet werden muss.
-     *
-     * @var bool
-     */
-    public bool $needResponse;
-
-    public function __construct(string $Command, string $Address = '', string $Data = '', bool $needResponse = true)
+    public function __construct(public string $Command, public string $Address = Protocol::BroadcastAddress, public string $Data = '', public bool $needResponse = true)
     {
-        if (strlen($Command) == 1) {
-            $this->Command = $Command;
-            $this->Address = $Address;
-            $this->Data = $Data;
-            $this->needResponse = $needResponse;
-        } else {
-            $this->Address = substr($Command, 0, 3);
-            $this->Command = $Command[3];
-            $this->Data = substr($Command, 4);
-            $this->needResponse = false;
-        }
     }
+
+    /**
+     * Zerlegt die Daten eines empfangenen BridgeFrame.
+     *
+     * @return self|null null wenn die Daten kein gültiges Paket sind.
+     */
+    public static function Parse(string $Data): ?self
+    {
+        if (strlen($Data) < 4) {
+            return null;
+        }
+        return new self($Data[3], substr($Data, 0, 3), substr($Data, 4), false);
+    }
+
+    /**
+     * Erzeugt das Objekt aus den Daten des Datenaustausch (Array bzw. JSON-Objekt).
+     *
+     * @return self|null null wenn Felder fehlen.
+     */
+    public static function FromArray(mixed $Data): ?self
+    {
+        if (!is_array($Data) || !isset($Data['DeviceCommand'], $Data['DeviceAddress'], $Data['Data'])) {
+            return null;
+        }
+        if (!is_string($Data['DeviceCommand']) || !is_string($Data['DeviceAddress']) || !is_string($Data['Data']) || (strlen($Data['DeviceCommand']) != 1)) {
+            return null;
+        }
+        return new self($Data['DeviceCommand'], $Data['DeviceAddress'], $Data['Data'], (bool) ($Data['needResponse'] ?? false));
+    }
+
+    /**
+     * Liefert die Felder für den Datenaustausch.
+     */
+    public function ToArray(): array
+    {
+        return [
+            'DeviceCommand' => $this->Command,
+            'DeviceAddress' => $this->Address,
+            'Data'          => $this->Data,
+            'needResponse'  => $this->needResponse
+        ];
+    }
+
+    /**
+     * Prüft ob dieses Paket die Antwort auf eine Anfrage sein kann.
+     * Geräte melden ihre Position auch unaufgefordert (r), solche Pakete sind keine Antwort auf z.B. ein Fahrkommando.
+     *
+     * @param string $RequestCommand Kommando der Anfrage.
+     */
+    public function IsResponseTo(string $RequestCommand): bool
+    {
+        return ($this->Command == $RequestCommand) || ($this->Command == DeviceCommand::Error);
+    }
+
     public function ToJSONStringForSplitter(): string
     {
-        return $this->ToJSON('{5138E7A2-ECEE-ED0E-2DFF-759D556AD9CB}');
-    }
-    public function ToJSONStringForDevice(): string
-    {
-        return $this->ToJSON('{656600E1-FC88-50CD-EBEC-6B8A9BA157FA}');
-    }
-    public function EncodeFrame(): string
-    {
-        //Frame  bauen.
-        $Frame = $this->Address;
-        $Frame .= $this->Command;
-        $Frame .= $this->Data;
-        return $Frame;
+        return json_encode(['DataID' => GUID::SendToSplitter] + $this->ToArray());
     }
 
-    private function ToJSON(string $GUID): string
+    public function ToJSONStringForDevice(): string
     {
-        $SendData = new \stdClass();
-        $SendData->DataID = $GUID;
-        $SendData->DeviceCommand = $this->Command;
-        $SendData->DeviceAddress = $this->Address;
-        $SendData->Data = $this->Data;
-        $SendData->needResponse = $this->needResponse;
-        return json_encode($SendData);
+        return json_encode(['DataID' => GUID::SendToDevice] + $this->ToArray());
+    }
+
+    /**
+     * Liefert das Paket als Daten für ein BridgeFrame.
+     */
+    public function EncodeFrame(): string
+    {
+        return $this->Address . $this->Command . $this->Data;
     }
 }
-trait ErrorHandler
+
+/**
+ * Antwort des Splitters auf eine Anfrage einer Geräte-Instanz (Rückgabe von ForwardData).
+ */
+class SendResult
 {
-    protected function ModulErrorHandler(int $errno, string $errstr): bool
+    /**
+     * Erzeugt die Rückgabe für ForwardData.
+     *
+     * @param DeviceFrame|null $Response Antwort des Gerätes, null wenn keine erwartet wurde oder ein Fehler auftrat.
+     * @param string           $Error    Englischer Fehlertext, leer wenn kein Fehler auftrat.
+     * @param string           $Bridge   Adresse der Bridge des Splitters.
+     * @param array|null       $Devices  Ergebnis einer Gerätesuche, je Eintrag ['Address' => string, 'Type' => string].
+     */
+    public static function Encode(?DeviceFrame $Response, string $Error = '', string $Bridge = '', ?array $Devices = null): string
     {
-        $this->SendDebug('ERROR', $errstr, 0);
-        echo $errstr . "\r\n";
-        return true;
+        return json_encode([
+            'Error'    => $Error,
+            'Response' => ($Response === null) ? null : $Response->ToArray(),
+            'Bridge'   => $Bridge,
+            'Devices'  => $Devices
+        ]);
+    }
+
+    /**
+     * Zerlegt die Rückgabe von SendDataToParent für eine Gerätesuche.
+     *
+     * @return array{0: string, 1: array, 2: string} Fehlertext (leer wenn kein Fehler), Geräte und Adresse der Bridge.
+     */
+    public static function DecodeSearch(string $Result): array
+    {
+        $Data = json_decode($Result, true);
+        if (!is_array($Data) || !array_key_exists('Error', $Data)) {
+            return [SendError::NotConnected, [], ''];
+        }
+        $Error = (string) $Data['Error'];
+        if (($Error == '') && !is_array($Data['Devices'] ?? null)) {
+            $Error = SendError::Timeout;
+        }
+        return [$Error, ($Error == '') ? $Data['Devices'] : [], (string) ($Data['Bridge'] ?? '')];
+    }
+
+    /**
+     * Zerlegt die Rückgabe von SendDataToParent.
+     *
+     * @return array{0: string, 1: ?DeviceFrame} Fehlertext (leer wenn kein Fehler) und die Antwort des Gerätes.
+     */
+    public static function Decode(string $Result): array
+    {
+        $Data = json_decode($Result, true);
+        if (!is_array($Data) || !array_key_exists('Error', $Data)) {
+            // Der Splitter hat nichts geliefert (z.B. nicht verbunden).
+            return [SendError::NotConnected, null];
+        }
+        return [(string) $Data['Error'], DeviceFrame::FromArray($Data['Response'] ?? null)];
     }
 }
+
+/**
+ * Wertet die Daten der Antworten von Geräten aus.
+ */
+class Payload
+{
+    /**
+     * Position aus einer Statusmeldung (r084b000) oder der Antwort auf ein Fahrkommando (050b150).
+     *
+     * @return array{Level: ?int, Tilt: ?int}|null null wenn die Daten ungültig sind.
+     */
+    public static function Position(string $Data): ?array
+    {
+        if (!preg_match('/^(\d{3})(?:' . DeviceCommand::Tilt . '(\d{3}))?$/', $Data, $Parts)) {
+            return null;
+        }
+        return [
+            'Level' => (int) $Parts[1],
+            'Tilt'  => isset($Parts[2]) ? (int) $Parts[2] : null
+        ];
+    }
+
+    /**
+     * Spannung in Volt aus der Antwort auf die Abfrage pVc? (Vc01054 = 10,54 V, laut Herstellerdoku).
+     *
+     * @return float|null null wenn die Daten ungültig sind.
+     */
+    public static function Voltage(string $Data): ?float
+    {
+        if (!preg_match('/^Vc(\d{1,5})$/', $Data, $Parts)) {
+            return null;
+        }
+        return ((int) $Parts[1]) / 100;
+    }
+
+    /**
+     * Formatiert einen Wert dreistellig für Fahrkommandos.
+     */
+    public static function Number(int $Value): string
+    {
+        return sprintf('%03d', $Value);
+    }
+}
+
+/**
+ * Erweitert die Debug-Ausgabe um die Darstellung von Datenpaketen.
+ */
 trait DebugHelper
 {
+    /**
+     * Debug-Ausgabe, zerlegt Datenpakete, Arrays und Objekte in einzelne Zeilen.
+     *
+     * @param string $Message Überschrift.
+     * @param mixed  $Data    Daten.
+     * @param int    $Format  0 für Text, 1 für Hex.
+     */
     protected function SendDebug(string $Message, mixed $Data, int $Format): bool
     {
-        if (is_a($Data, '\\SIRO\\BridgeFrame')) {
-            /* @var $Data \SIRO\BridgeFrame */
+        if ($Data instanceof BridgeFrame) {
             $this->SendDebug($Message . ':Bridge:Address', $Data->Address, 0);
-            $this->SendDebug($Message . ':Bridge:Command', \SIRO\BridgeCommand::ToString($Data->Command), 0);
+            $this->SendDebug($Message . ':Bridge:Command', BridgeCommand::ToString($Data->Command), 0);
             $this->SendDebug($Message . ':Bridge:Data', $Data->Data, $Format);
-        } elseif (is_a($Data, '\\SIRO\\DeviceFrame')) {
-            /* @var $Data \SIRO\DeviceFrame */
+        } elseif ($Data instanceof DeviceFrame) {
             $this->SendDebug($Message . ':Device:Address', $Data->Address, 0);
-            $this->SendDebug($Message . ':Device:Command', \SIRO\DeviceCommand::ToString($Data->Command), 0);
+            $this->SendDebug($Message . ':Device:Command', DeviceCommand::ToString($Data->Command), 0);
             $this->SendDebug($Message . ':Device:needResponse', $Data->needResponse, 0);
             $this->SendDebug($Message . ':Device:Data', $Data->Data, $Format);
         } elseif (is_array($Data)) {
@@ -309,6 +580,7 @@ trait DebugHelper
                 $this->LogMessage($Message . ':' . (string) $Data, KL_DEBUG);
             }
         }
+        return true;
     }
 }
 /* @} */

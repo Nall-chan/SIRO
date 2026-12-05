@@ -1,0 +1,12 @@
+{
+    "id": "{5B7D9C5E-3D53-4C1B-9E0A-6E1B6B0F2A11}",
+    "name": "SIRO Test Bridge",
+    "author": "Michael Tröger",
+    "url": "https://github.com/Nall-chan/SIRO",
+    "compatibility": {
+        "version": "9.0"
+    },
+    "version": "1.0",
+    "build": 1,
+    "date": 0
+}

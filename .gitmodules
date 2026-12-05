@@ -10,3 +10,6 @@
 [submodule "tests/stubs"]
 	path = tests/stubs
 	url = https://github.com/Nall-chan/SymconStubs
+[submodule ".claude-rules"]
+	path = .claude-rules
+	url = https://github.com/Nall-chan/symcon-module-rules.git

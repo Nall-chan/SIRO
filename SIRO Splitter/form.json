@@ -1,6 +1,49 @@
 {
-    "elements": [],
-    "actions": [],
+    "elements": [
+        {
+            "type": "ExpansionPanel",
+            "caption": "Expert settings",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "BridgeAddress",
+                    "caption": "Bridge address (000 = search)",
+                    "validate": "^\\d{3}$",
+                    "width": "300px"
+                },
+                {
+                    "type": "Label",
+                    "caption": "With several bridges on one bus, each splitter needs the address of its bridge."
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "SendInterval",
+                    "caption": "Pause between two commands",
+                    "suffix": "ms",
+                    "minimum": 0,
+                    "maximum": 5000,
+                    "width": "300px"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "KeepAliveInterval",
+                    "caption": "Check connection every (0 = never)",
+                    "suffix": "seconds",
+                    "minimum": 0,
+                    "maximum": 86400,
+                    "width": "300px"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "Button",
+            "caption": "Reboot bridge",
+            "confirm": "Reboot the bridge now?",
+            "onClick": "SIRO_RebootBridge($id);"
+        }
+    ],
     "status": [
         {
             "code": 102,

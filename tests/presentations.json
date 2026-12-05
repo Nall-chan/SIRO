@@ -1,0 +1,122 @@
+{
+    "_source": "IPS_GetPresentation, Symcon 9.1, read 2026-12-05. Parameter names per presentation and variable type (1 = integer, 2 = float, 3 = string).",
+    "{6075FC22-69AF-B110-3749-C24138883082}": {
+        "name": "SHUTTER",
+        "types": [
+            1,
+            2
+        ],
+        "parameters": [
+            "CLOSE_INSIDE_VALUE",
+            "MAX_ROTATION_INSIDE",
+            "MAX_ROTATION_OUTSIDE",
+            "OPEN_OUTSIDE_VALUE",
+            "SUN_POSITION",
+            "USAGE_TYPE"
+        ]
+    },
+    "{52D9E126-D7D2-2CBB-5E62-4CF7BA7C5D82}": {
+        "name": "ENUMERATION",
+        "types": [
+            0,
+            1,
+            2,
+            3
+        ],
+        "parameters": [
+            "DISPLAY",
+            "ICON",
+            "LAYOUT",
+            "OPTIONS"
+        ],
+        "options": [
+            "Caption",
+            "Color",
+            "IconActive",
+            "IconValue",
+            "Value"
+        ]
+    },
+    "{6B9CAEEC-5958-C223-30F7-BD36569FC57A}": {
+        "name": "SLIDER",
+        "types": [
+            1,
+            2
+        ],
+        "parameters": [
+            "CUSTOM_GRADIENT",
+            "DECIMAL_SEPARATOR",
+            "DIGITS",
+            "GRADIENT_TYPE",
+            "ICON",
+            "INTERVALS",
+            "INTERVALS_ACTIVE",
+            "MAX",
+            "MIN",
+            "PERCENTAGE",
+            "PREFIX",
+            "STEP_SIZE",
+            "SUFFIX",
+            "THOUSANDS_SEPARATOR",
+            "USAGE_TYPE"
+        ]
+    },
+    "{3319437D-7CDE-699D-750A-3C6A3841FA75}": {
+        "name": "VALUE_PRESENTATION",
+        "types": [
+            0,
+            1,
+            2,
+            3
+        ],
+        "parameters": [
+            "COLOR",
+            "CONTENT_COLOR",
+            "DISPLAY_TYPE",
+            "ICON",
+            "PERCENTAGE",
+            "PREFIX",
+            "PREVIEW_STYLE",
+            "SHOW_PREVIEW",
+            "SUFFIX",
+            "USAGE_TYPE"
+        ],
+        "parametersByType": {
+            "1": [
+                "DECIMAL_SEPARATOR",
+                "DIGITS",
+                "INTERVALS",
+                "INTERVALS_ACTIVE",
+                "MAX",
+                "MIN",
+                "THOUSANDS_SEPARATOR"
+            ],
+            "2": [
+                "DECIMAL_SEPARATOR",
+                "DIGITS",
+                "INTERVALS",
+                "INTERVALS_ACTIVE",
+                "MAX",
+                "MIN",
+                "THOUSANDS_SEPARATOR"
+            ],
+            "3": [
+                "MULTILINE",
+                "OPTIONS"
+            ],
+            "0": [
+                "OPTIONS"
+            ]
+        },
+        "options": [
+            "Caption",
+            "ColorActive",
+            "ColorValue",
+            "ContentColorActive",
+            "ContentColorValue",
+            "IconActive",
+            "IconValue",
+            "Value"
+        ]
+    }
+}

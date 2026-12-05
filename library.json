@@ -4,9 +4,9 @@
     "author": "Michael Tröger",
     "url": "https://github.com/Nall-chan/SIRO",
     "compatibility": {
-        "version": "7.0"
+        "version": "9.0"
     },
-    "version": "1.10",
-    "build": 110,
-    "date": 1685707852
+    "version": "1.50",
+    "build": 150,
+    "date": 1796471312
 }

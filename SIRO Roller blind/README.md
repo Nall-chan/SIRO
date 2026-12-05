@@ -1,13 +1,15 @@
 [![SDK](https://img.shields.io/badge/Symcon-PHPModul-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
-[![Version](https://img.shields.io/badge/Modul%20version-1.00-blue.svg)]()
-![Version](https://img.shields.io/badge/Symcon%20Version-7.0%20%3E-green.svg)  
-[![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-[![Check Style](https://github.com/Nall-chan/Siro/workflows/Check%20Style/badge.svg)](https://github.com/Nall-chan/Siro/actions) [![Run Tests](https://github.com/Nall-chan/Siro/workflows/Run%20Tests/badge.svg)](https://github.com/Nall-chan/Siro/actions)  
-[![Spenden](https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donate_SM.gif)](#9-spenden)
-[![Wunschliste](https://img.shields.io/badge/Wunschliste-Amazon-ff69fb.svg)](#9-spenden)  
+[![Module Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNall-chan%2FSIRO%2Frefs%2Fheads%2Fmaster%2Flibrary.json&query=%24.version&label=Modul%20Version&color=blue)](https://community.symcon.de/t/modul-siro-rollos-mit-connector-si7002/133580)
+[![Symcon Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FNall-chan%2FSIRO%2Frefs%2Fheads%2Fmaster%2Flibrary.json&query=%24.compatibility.version&suffix=%3E&label=Symcon%20Version&color=green)](https://www.symcon.de/de/service/dokumentation/installation/migrationen/v81-v90-q1-2026/)  
+[![License](https://img.shields.io/badge/License-Custom--NC--SA-green.svg)](#10-lizenz)
+[![Check Style](https://github.com/Nall-chan/SIRO/workflows/Check%20Style/badge.svg)](https://github.com/Nall-chan/SIRO/actions)
+[![Run Tests](https://github.com/Nall-chan/SIRO/workflows/Run%20Tests/badge.svg)](https://github.com/Nall-chan/SIRO/actions)  
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](#2-spenden)
+[![Wunschliste](https://img.shields.io/badge/Wunschliste-Amazon-ff69fb.svg)](#2-spenden)  
 
-# SIRO Roller blind <!-- omit in toc -->
-Beschreibung des Moduls.
+# SIRO Rollo <!-- omit in toc -->
+
+Steuert einen an der SIRO Connector Bridge angelernten Rollo- oder Jalousiemotor und zeigt dessen Zustand an.
 
 ## Inhaltsverzeichnis <!-- omit in toc -->
 
@@ -15,132 +17,193 @@ Beschreibung des Moduls.
 - [2. Voraussetzungen](#2-voraussetzungen)
 - [3. Software-Installation](#3-software-installation)
 - [4. Einrichten der Instanzen in IP-Symcon](#4-einrichten-der-instanzen-in-ip-symcon)
-- [5. Statusvariablen und Profile](#5-statusvariablen-und-profile)
-  - [Statusvariablen](#statusvariablen)
-  - [Profile](#profile)
-- [6. WebFront](#6-webfront)
+- [5. Statusvariablen](#5-statusvariablen)
+- [6. Visualisierung](#6-visualisierung)
+  - [Kachel Visualisierung](#kachel-visualisierung)
+  - [WebFront Visualisierung](#webfront-visualisierung)
 - [7. PHP-Befehlsreferenz](#7-php-befehlsreferenz)
-- [8. Changelog](#8-changelog)
-- [9. Spenden](#9-spenden)
+- [8. Aktionen](#8-aktionen)
+- [9. Anhang](#9-anhang)
+  - [1. Changelog](#1-changelog)
+  - [2. Spenden](#2-spenden)
 - [10. Lizenz](#10-lizenz)
 
 ## 1. Funktionsumfang
 
-* Steuerung eines Rollo aus Symcon
-* Anzeigen der Zustände einen Rollo in Symcon
+- Auf, Stopp und Zu sowie Anfahren der am Motor gespeicherten Favoritenposition.
+- Fahren auf eine Höhe in Prozent und Stellen der Lamellen in Grad.
+- Anzeige von Höhe, Neigung, Spannung und Erreichbarkeit des Motors.
+- Meldet der Motor nach einer Fahrt seine Position, werden die Werte sofort übernommen.
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 7.0
+- Symcon ab Version 9.0
+- Ein an der Bridge angelernter Motor mit eingestellten Endlagen
+- Eine verbundene Instanz des [SIRO Splitter](../SIRO%20Splitter/README.md)
 
 ## 3. Software-Installation
 
- Dieses Modul ist Bestandteil der [SIRO-Library](../README.md#3-software-installation).    
-
+Dieses Modul ist Bestandteil der [SIRO Smart Rollos Library](../README.md#3-software-installation).
 
 ## 4. Einrichten der Instanzen in IP-Symcon
 
- Unter 'Instanz hinzufügen' kann das 'SIRO Roller blind'-Modul mithilfe des Schnellfilters gefunden werden.  
-	- Weitere Informationen zum Hinzufügen von Instanzen in der [Dokumentation der Instanzen](https://www.symcon.de/service/dokumentation/konzepte/instanzen/#Instanz_hinzufügen)
+> [!TIP]
+> Die Instanzen über den [SIRO Konfigurator](../SIRO%20Configurator/README.md) anlegen. Er trägt die Adresse des Motors ein und verbindet die Instanz mit dem Splitter.
 
-Es wird empfohlen diese Instanz über die dazugehörige Instanz des [Configurator-Moduls](../SIRO%20Configurator/README.md) anzulegen.  
+Unter `Instanz hinzufügen` ist das Modul unter dem Hersteller `SIRO` oder über den Schnellfilter zu finden.
 
-![Instanzen](../imgs/inst.png) 
+![Instanz hinzufügen](../imgs/create.png)
 
-__Konfigurationsseite__:
+![Konfiguration](imgs/config.png)
 
-| Name    | Typ    | Standardwert | Beschreibung      |
-| ------- | ------ | :----------: | ----------------- |
-| Address | string |      0       | Adresse des Rollo |
+| Eigenschaft                                   | Name             | Typ     | Standardwert | Beschreibung                                                                                              |
+| --------------------------------------------- | ---------------- | ------- | :----------: | --------------------------------------------------------------------------------------------------------- |
+| Adresse                                       | Address          | string  |     000      | Adresse des Motors an der Bridge, drei Zeichen (Ziffern oder Buchstaben). `000` bedeutet nicht eingestellt. |
+| Motor mit Positionsrückmeldung (bidirektional) | PositionFeedback | boolean |     true     | Abwählen für Motoren, die nur Auf, Stopp und Zu kennen und keine Position melden.                          |
+| Lamellen (Neigung)                            | Tilt             | boolean |     true     | Abwählen für Rollos ohne Lamellen.                                                                         |
 
-![Instanzen](../imgs/device.png) 
+Die Bridge meldet nicht, ob ein Motor seine Position zurückmeldet oder Lamellen hat. Beide Einstellungen sind deshalb von Hand zu setzen.
 
-## 5. Statusvariablen und Profile
+> [!WARNING]
+> Das Abwählen einer der beiden Optionen entfernt die zugehörigen Statusvariablen: ohne Positionsrückmeldung `Höhe`, `Neigung`, `Spannung` und `Erreichbar`, ohne Lamellen `Neigung`. Verknüpfungen, Ereignisse und aufgezeichnete Daten dieser Variablen gehen dabei verloren.
 
-Die Statusvariablen/Kategorien werden automatisch angelegt. Das Löschen einzelner kann zu Fehlfunktionen führen.
+Beispiel für das Ändern per Skript:
 
-### Statusvariablen
+```php
+IPS_SetProperty(12345, 'Tilt', false);
+IPS_ApplyChanges(12345);
+```
 
-| Name      | Typ     | Profil           | Beschreibung       |
-| --------- | ------- | ---------------- | ------------------ |
-| Steuerung | Integer | ~ShutterMoveStop | Manuelle Steuerung |
-| Höhe      | Integer | ~Shutter         | Behanghöhe in %    |
-| Neigung   | Integer | SIRO.Tilt        | Neigung in %       |
-| Spannung  | Float   | ~Volt            | Motor Spannung     |
+## 5. Statusvariablen
 
-### Profile
+| Name       | Ident     | Typ     | Bedienbar | Beschreibung                                                                                         |
+| ---------- | --------- | ------- | :-------: | ---------------------------------------------------------------------------------------------------- |
+| Steuerung  | CONTROL   | integer |    ja     | `Auf` (0), `Stopp` (2), `Favorit` (3), `Zu` (4). Zeigt den letzten Befehl und `Stopp`, sobald der Motor seine Position meldet. |
+| Höhe       | LEVEL     | integer |    ja     | Höhe des Behangs in Prozent, 0 = offen, 100 = geschlossen.                                            |
+| Neigung    | TILT      | integer |    ja     | Neigung der Lamellen in Grad, 0 bis 180.                                                              |
+| Spannung   | POWER     | float   |   nein    | Spannung des Motors in Volt. Nicht jeder Motor liefert diesen Wert.                                   |
+| Firmware   | FIRMWARE  | string  |   nein    | Typ und Version des Motors laut Bridge, z. B. `U10`.                                                   |
+| Erreichbar | REACHABLE | boolean |   nein    | `Nein`, wenn die Bridge den Motor als nicht erreichbar meldet oder keine Antwort kommt.               |
 
-| Name      | Typ     |
-| --------- | ------- |
-| SIRO.Tilt | Integer |
+Die Variable `Firmware` wird gefüllt, wenn der Splitter sich mit der Bridge verbindet oder der Konfigurator geöffnet wird.
 
+> [!NOTE]
+> Die Richtung der Höhe (0 = offen) und die Zuordnung der Neigung (0 und 180 Grad) sind der Herstellerdokumentation nicht eindeutig zu entnehmen und nicht an jedem Motortyp geprüft.
 
-## 6. WebFront
+## 6. Visualisierung
 
-....
+### Kachel Visualisierung
+
+Im Raster erscheint die Instanz als Rollladen-Kachel mit je einem Schieberegler für Höhe und Neigung.
+
+![Kachel](imgs/tile_instance.png)
+
+Maximiert zeigt die Instanz alle Statusvariablen als Liste. Die Steuerung ist eine Schaltgruppe, Höhe und Neigung sind Schieberegler.
+
+![Kachel Visualisierung](imgs/tile_list.png)
+
+Die Neigung wird von Symcon als Anteil der Drehung angezeigt (z. B. `33 % rechts` für 60 Grad). Skripte und Aktionen arbeiten mit dem Wert in Grad.
+
+### WebFront Visualisierung
+
+Das klassische WebFront zeigt die Symbole der Variablen `Steuerung`, `Spannung`, `Firmware` und `Erreichbar` nicht an.
+
+![WebFront](imgs/webfront.png)
 
 ## 7. PHP-Befehlsreferenz
 
-`boolean SIRO_RequestState(integer $InstanzID);`
-Erklärung der Funktion.
+Alle Funktionen liefern `true` bei Erfolg. Im Fehlerfall liefern sie `false` und geben eine Fehlermeldung aus, z. B. wenn der Motor nicht erreichbar ist oder keine Endlagen eingestellt sind.
 
-Beispiel:
-`SIRO_RequestState(12345);`
+```php
+bool SIRO_Open(integer $InstanzID);
+bool SIRO_Close(integer $InstanzID);
+bool SIRO_Stop(integer $InstanzID);
+```
 
----
-`boolean SIRO_Open(integer $InstanzID);`
-Erklärung der Funktion.
+Fährt das Rollo auf bzw. zu oder stoppt die Fahrt.
 
-Beispiel:
-`SIRO_Open(12345);`
-
----
-`boolean SIRO_Close(integer $InstanzID);`
-Erklärung der Funktion.
-
-Beispiel:
-`SIRO_Close(12345);`
+```php
+SIRO_Open(12345);
+```
 
 ---
-`boolean SIRO_Stop(integer $InstanzID);`
-Erklärung der Funktion.
 
-Beispiel:
-`SIRO_Stop(12345);`
+```php
+bool SIRO_MoveToFavorite(integer $InstanzID);
+```
 
----
-`boolean SIRO_Move(integer $InstanzID, int $Value);`
-Erklärung der Funktion.
+Fährt die am Motor gespeicherte Favoritenposition (dritte Position) an. Die Position wird am Motor bzw. in der Connector-App gespeichert.
 
-Beispiel:
-`SIRO_Move(12345, int $Value);`
+```php
+SIRO_MoveToFavorite(12345);
+```
 
 ---
-`boolean SIRO_Tilt(integer $InstanzID, int $Value);`
-Erklärung der Funktion.
 
-Beispiel:
-`SIRO_Tilt(12345, int $Value));`
+```php
+bool SIRO_Move(integer $InstanzID, integer $Value);
+```
+
+Fährt auf die Höhe `$Value` in Prozent, 0 (offen) bis 100 (geschlossen). Nur für Motoren mit Positionsrückmeldung.
+
+```php
+SIRO_Move(12345, 80);
+```
 
 ---
-`boolean SIRO_MoveTilt(integer $InstanzID, int $Level, int $Tilt);`
-Erklärung der Funktion.
 
-Beispiel:
-`SIRO_MoveTilt(12345, int $Level, int $Tilt);`
+```php
+bool SIRO_Tilt(integer $InstanzID, integer $Value);
+```
 
-## 8. Changelog
+Stellt die Lamellen auf die Neigung `$Value` in Grad, 0 bis 180. Nur für Motoren mit Lamellen.
 
-siehe Changelog der [SIRO-Library](../README.md#2-changelog).   
+```php
+SIRO_Tilt(12345, 90);
+```
 
-## 9. Spenden  
-  
-  Die Library ist für die nicht kommerzielle Nutzung kostenlos, Schenkungen als Unterstützung für den Autor werden hier akzeptiert:  
+---
 
-<a href="https://www.paypal.com/donate?hosted_button_id=G2SLW2MEMQZH2" target="_blank"><img src="https://www.paypalobjects.com/de_DE/DE/i/btn/btn_donate_LG.gif" border="0" /></a>
+```php
+bool SIRO_MoveTilt(integer $InstanzID, integer $Level, integer $Tilt);
+```
+
+Fährt auf die Höhe `$Level` (0 bis 100) und stellt die Lamellen auf `$Tilt` (0 bis 180). Nur für Motoren mit Lamellen.
+
+```php
+SIRO_MoveTilt(12345, 50, 150);
+```
+
+---
+
+```php
+bool SIRO_RequestState(integer $InstanzID);
+```
+
+Liest Höhe, Neigung und Spannung vom Motor. Nur für Motoren mit Positionsrückmeldung. Der Rückgabewert sagt aus, ob die Position gelesen wurde; eine fehlende Spannung ist kein Fehler.
+
+```php
+SIRO_RequestState(12345);
+```
+
+## 8. Aktionen
+
+**Grundsätzlich können alle bedienbaren Statusvariablen als Ziel einer [`Aktion`](https://www.symcon.de/service/dokumentation/konzepte/automationen/ablaufplaene/aktionen/) mit `Auf Wert schalten` angesteuert werden, so dass hier keine speziellen Aktionen benutzt werden müssen.**
+
+## 9. Anhang
+
+### 1. Changelog
+
+[Changelog der Library](../README.md#2-changelog)
+
+### 2. Spenden
+
+Schenkungen als Unterstützung für den Autor werden hier akzeptiert:
+
+[![PayPal.Me](https://img.shields.io/badge/PayPal-Me-lightblue.svg)](https://paypal.me/Nall4chan)
 
 [![Wunschliste](https://img.shields.io/badge/Wunschliste-Amazon-ff69fb.svg)](https://www.amazon.de/hz/wishlist/ls/YU4AI9AQT9F?ref_=wl_share)
 
 ## 10. Lizenz
 
-  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)  
+[Custom NC-SA](../LICENSE)

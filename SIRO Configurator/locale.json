@@ -1,8 +1,11 @@
 {
     "translations": {
         "de": {
+            "SIRO Configurator": "SIRO Konfigurator",
             "Address": "Adresse",
-            "Location": "Lokation",
+            "Name": "Name",
+            "Firmware": "Firmware",
+            "Location": "Ort",
             "Instance has no active parent.": "Instanz hat keine aktive übergeordnete Instanz."
         }
     }

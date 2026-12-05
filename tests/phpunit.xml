@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd">
-    <coverage processUncoveredFiles="true">
-        <include>
-            <directory suffix=".php">../SIRO</directory>
-        </include>
-    </coverage>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd" cacheDirectory=".phpunit.cache">
     <php>
         <const name="PHPUNIT_TESTSUITE" value="true"/>
     </php>
+    <source>
+        <include>
+            <file>../libs/SIROClass.php</file>
+            <directory suffix=".php">../SIRO Splitter</directory>
+            <directory suffix=".php">../SIRO Configurator</directory>
+            <directory suffix=".php">../SIRO Roller blind</directory>
+        </include>
+    </source>
 </phpunit>
